@@ -94,7 +94,7 @@ def goertzel_single_period(series, period: float):
 # --------------------------------------------------------------------------
 # 3. Bartels-Signifikanztest
 # --------------------------------------------------------------------------
-def bartels_test(cycle_series, period: float, max_cycles: int = 12):
+def bartels_test(cycle_series, period: float, max_cycles: int = 24):
     """Bartels-Test: Wie stabil sind Amplitude und Phase über aufeinander folgende
     Zyklusdurchläufe?
 
@@ -147,7 +147,7 @@ def effective_num_tests(n: int, min_p: float, max_p: float) -> float:
 # 4. Kompletter Cycle-Scanner
 # --------------------------------------------------------------------------
 def run_cycle_scanner(prices, min_p, max_p, hp_lamb=None, bartels_min=75.0,
-                      max_comp=2, max_bartels_cycles: int = 12):
+                      max_comp=2, max_bartels_cycles: int = 24):
     """Durchsucht min_p..max_p nach Zyklen.
 
     "Bartels (%)" ist die für Mehrfachtests korrigierte Echtheit (Bonferroni über
@@ -218,7 +218,7 @@ def dominant_cycle(scanner_res) -> dict:
 
 
 def surrogate_pvalue(prices, min_p, max_p, hp_lamb=None, n_surrogates=100, seed=0,
-                     max_bartels_cycles: int = 12):
+                     max_bartels_cycles: int = 24):
     """Globaler Zufallsvergleich: Die Log-Renditen werden gemischt (zerstört jede
     Zyklusstruktur, behält Volatilität und Renditeverteilung), danach läuft
     derselbe Scanner. p = Anteil der Zufallsreihen, deren bester Zyklus
