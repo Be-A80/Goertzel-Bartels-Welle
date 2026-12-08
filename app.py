@@ -97,21 +97,31 @@ with st.sidebar:
 
     tf_list = list(data.TF_CONFIG)
     tf_choice = st.selectbox("Timeframe", tf_list, index=tf_list.index("1d"))
+    tf_def = data.TF_DEFAULTS[tf_choice]
+    # Jeder Timeframe hat eigene Standardwerte; beim Wechsel des Timeframes werden sie geladen.
+    tf_keys = {k: f"{k}_{tf_choice}" for k in ("lookback", "min_p", "max_p", "threshold")}
     lookback_bars = st.slider(
-        "Analyse-Fenster (Kerzen)", 60, 400, 200, 20,
-        help="Der Bartels-Test braucht mindestens 3 volle Durchläufe eines Zyklus.",
+        "Analyse-Fenster (Kerzen)", 60, 720, tf_def["lookback"], 20, key=tf_keys["lookback"],
+        help="Der Bartels-Test braucht mindestens 3 volle Durchläufe eines Zyklus; 6–10 sind besser. "
+             "Kraken liefert höchstens 720 Kerzen.",
     )
 
     st.markdown("---")
     st.subheader("🔬 3. Goertzel & Bartels-Filter")
-    min_period = st.number_input("Min. Zykluslänge (Kerzen)", 6, 30, 10, 1)
-    max_period = st.number_input("Max. Zykluslänge (Kerzen)", 20, 120, 60, 5)
+    min_period = st.number_input("Min. Zykluslänge (Kerzen)", 6, 30, tf_def["min_p"], 1, key=tf_keys["min_p"])
+    max_period = st.number_input("Max. Zykluslänge (Kerzen)", 20, 120, tf_def["max_p"], 5, key=tf_keys["max_p"])
     bartels_threshold = st.slider(
-        "Min. Bartels-Echtheit (%)", 50, 99, 75, 1,
+        "Min. Bartels-Echtheit (%)", 50, 99, tf_def["threshold"], 1, key=tf_keys["threshold"],
         help="Gilt für den KORRIGIERTEN Wert: berücksichtigt, dass viele Perioden gleichzeitig "
-             "getestet werden. Ohne Korrektur findet sich auch im reinen Zufall fast immer ein "
-             "'echter' Zyklus.",
+             "getestet werden. Richtwerte (Simulation): 75 % ≈ 4 %, 65 % ≈ 7 %, 50 % ≈ 14 % Fehlalarme "
+             "bei reinem Zufall.",
     )
+    if st.button(f"↺ Standardwerte für {tf_choice}", use_container_width=True):
+        for k in tf_keys.values():
+            st.session_state.pop(k, None)
+        st.rerun()
+    st.caption(f"Standard {tf_choice}: Fenster {tf_def['lookback']}, Zyklen {tf_def['min_p']}–{tf_def['max_p']} "
+               f"Kerzen, Schwelle {tf_def['threshold']} %.")
     max_composite_cycles = st.slider("Max. kombinierte echte Zyklen", 1, 4, 2, 1)
     hp_choice = st.select_slider(
         "HP-Filter Glättung (λ)", options=["Auto", 100, 400, 1600, 6400, 14400, 129600], value="Auto",
@@ -268,8 +278,9 @@ with tab_stab:
     n_hist = len(df_known)
     max_win_possible = max(60, min(720, n_hist))
     w1, w2 = st.columns([3, 1])
-    win_range = w1.slider("Fensterbereich (Kerzen)", 60, int(max_win_possible),
-                          (min(120, int(max_win_possible)), min(400, int(max_win_possible))), 10)
+    win_hi = min(int(lookback_bars), int(max_win_possible))
+    win_lo = min(max(60, int(round(win_hi / 3 / 10)) * 10), win_hi)
+    win_range = w1.slider("Fensterbereich (Kerzen)", 60, int(max_win_possible), (win_lo, win_hi), 10)
     win_step = w2.select_slider("Schritt", options=[20, 40, 60, 80], value=40)
     windows = dsp.default_windows(n_hist, win_range[0], win_range[1], win_step)
 
