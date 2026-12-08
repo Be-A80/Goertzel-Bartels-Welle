@@ -36,6 +36,26 @@ TF_CONFIG = {
     "1M":  {"ccxt": "1d",  "ccxt_agg": ("month", None),  "yf": "1mo", "yf_per": "max",  "yf_agg": None,             "hours": 720.0},
 }
 
+# Standardwerte je Timeframe: Analyse-Fenster, Zykluslänge (Kerzen), Bartels-Schwelle (%).
+# Intraday: großes Fenster (Kraken liefert max. 720 Kerzen), etwas niedrigere Schwelle --
+# schwache Zyklen werden sonst kaum gefunden; Absicherung über Stabilitäts-Tab und Zufallsvergleich.
+# Die Kommentare nennen die Zykluslänge in Zeit.
+TF_DEFAULTS = {
+    "1m":  {"lookback": 600, "min_p": 10, "max_p": 60,  "threshold": 65},  # 10 min – 1 h
+    "5m":  {"lookback": 600, "min_p": 12, "max_p": 72,  "threshold": 65},  # 1 h – 6 h
+    "15m": {"lookback": 600, "min_p": 16, "max_p": 96,  "threshold": 65},  # 4 h – 24 h
+    "30m": {"lookback": 600, "min_p": 12, "max_p": 96,  "threshold": 65},  # 6 h – 2 Tage
+    "1h":  {"lookback": 600, "min_p": 12, "max_p": 72,  "threshold": 65},  # 12 h – 3 Tage
+    "2h":  {"lookback": 340, "min_p": 10, "max_p": 60,  "threshold": 65},  # 20 h – 5 Tage (Kraken: ~360 Kerzen)
+    "4h":  {"lookback": 600, "min_p": 10, "max_p": 42,  "threshold": 65},  # 40 h – 7 Tage
+    "1d":  {"lookback": 300, "min_p": 10, "max_p": 60,  "threshold": 70},  # 10 – 60 Tage
+    "2d":  {"lookback": 300, "min_p": 10, "max_p": 50,  "threshold": 70},  # 20 – 100 Tage
+    "3d":  {"lookback": 220, "min_p": 8,  "max_p": 40,  "threshold": 70},  # 24 – 120 Tage
+    "1w":  {"lookback": 300, "min_p": 8,  "max_p": 52,  "threshold": 70},  # 2 Monate – 1 Jahr
+    "2w":  {"lookback": 180, "min_p": 6,  "max_p": 26,  "threshold": 70},  # 3 Monate – 1 Jahr
+    "1M":  {"lookback": 120, "min_p": 6,  "max_p": 24,  "threshold": 70},  # ½ – 2 Jahre (nur Aktien sinnvoll)
+}
+
 _BASE_DURATION = {
     "1m": pd.Timedelta(minutes=1), "5m": pd.Timedelta(minutes=5),
     "15m": pd.Timedelta(minutes=15), "30m": pd.Timedelta(minutes=30),
