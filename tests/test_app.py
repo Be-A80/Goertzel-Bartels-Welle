@@ -63,3 +63,28 @@ def test_app_stability_tab(monkeypatch):
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
     assert any("Stabilster Zyklus" in s.value for s in at.success)
+
+
+def _widget(at, kind, label):
+    return [w for w in getattr(at, kind) if w.label == label][0]
+
+
+def test_defaults_follow_timeframe(monkeypatch):
+    _patch(monkeypatch)
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    d1 = data.TF_DEFAULTS["1d"]
+    assert _widget(at, "slider", "Analyse-Fenster (Kerzen)").value == d1["lookback"]
+    assert _widget(at, "slider", "Min. Bartels-Echtheit (%)").value == d1["threshold"]
+
+    _widget(at, "selectbox", "Timeframe").set_value("1h").run()
+    assert not at.exception
+    h = data.TF_DEFAULTS["1h"]
+    assert _widget(at, "slider", "Analyse-Fenster (Kerzen)").value == h["lookback"]
+    assert _widget(at, "number_input", "Min. Zykluslänge (Kerzen)").value == h["min_p"]
+    assert _widget(at, "number_input", "Max. Zykluslänge (Kerzen)").value == h["max_p"]
+    assert _widget(at, "slider", "Min. Bartels-Echtheit (%)").value == h["threshold"]
+
+    # Eigene Änderung, dann Reset
+    _widget(at, "slider", "Min. Bartels-Echtheit (%)").set_value(80).run()
+    [b for b in at.button if b.label.startswith("↺")][0].click().run()
+    assert _widget(at, "slider", "Min. Bartels-Echtheit (%)").value == h["threshold"]
