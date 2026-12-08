@@ -80,3 +80,13 @@ def test_kraken_loader_builds_bar_end():
     assert ((df["BarEnd"] - df.index) == pd.Timedelta(days=1)).all()
     m = data.load_kraken(_FakeExchange(rows=rows), "BTC", "1M")
     assert len(m) == 2
+
+
+def test_tf_defaults_are_consistent():
+    assert set(data.TF_DEFAULTS) == set(data.TF_CONFIG)
+    for tf, d in data.TF_DEFAULTS.items():
+        assert 60 <= d["lookback"] <= 720 and (d["lookback"] - 60) % 20 == 0, tf
+        assert 6 <= d["min_p"] <= 30 and 20 <= d["max_p"] <= 120, tf
+        assert d["min_p"] < d["max_p"], tf
+        # mindestens 3 Durchläufe des längsten Zyklus im Standardfenster
+        assert d["lookback"] >= 3 * d["max_p"], tf
