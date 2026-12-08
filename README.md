@@ -66,6 +66,32 @@ cycles/backtest.py     Walk-forward-Backtest und Statistik
 tests/                 pytest-Tests
 ```
 
+## Standardwerte je Timeframe
+
+Beim Wechsel des Timeframes lädt die App passende Standardwerte (Knopf „↺ Standardwerte“ setzt sie zurück).
+Intraday nutzt große Fenster und eine etwas niedrigere Schwelle. Absichern sollte man Signale dort über den
+Stabilitäts-Tab und den Zufallsvergleich.
+
+| Timeframe | Fenster | Zykluslänge (Kerzen) | entspricht | Schwelle |
+|---|---|---|---|---|
+| 1m | 600 | 10–60 | 10 min – 1 h | 65 % |
+| 5m | 600 | 12–72 | 1 – 6 h | 65 % |
+| 15m | 600 | 16–96 | 4 – 24 h | 65 % |
+| 30m | 600 | 12–96 | 6 h – 2 Tage | 65 % |
+| 1h | 600 | 12–72 | 12 h – 3 Tage | 65 % |
+| 2h | 340 | 10–60 | 20 h – 5 Tage | 65 % |
+| 4h | 600 | 10–42 | 40 h – 7 Tage | 65 % |
+| 1d | 300 | 10–60 | 10 – 60 Tage | 70 % |
+| 2d | 300 | 10–50 | 20 – 100 Tage | 70 % |
+| 3d | 220 | 8–40 | 24 – 120 Tage | 70 % |
+| 1w | 300 | 8–52 | 2 Monate – 1 Jahr | 70 % |
+| 2w | 180 | 6–26 | 3 Monate – 1 Jahr | 70 % |
+| 1M | 120 | 6–24 | ½ – 2 Jahre | 70 % |
+
+Richtwerte aus Simulationen mit reinen Zufallskursen: Schwelle 75 % ≈ 4 %, 65 % ≈ 7 %, 50 % ≈ 14 % Fehlalarme.
+Der Bartels-Test wertet bis zu 24 Zyklusdurchläufe aus; bei großen Fenstern findet er schwache, stabile
+Zyklen dadurch deutlich zuverlässiger.
+
 ## Hinweise zu den Daten
 
 - Der Index jeder Kerze ist ihre **Eröffnungszeit**; zusätzlich wird `BarEnd` gespeichert. Analysiert werden
@@ -88,4 +114,5 @@ tests/                 pytest-Tests
 7. **Veraltete Ergebnisse** von Backtest/Scanner werden nach Änderung der Einstellungen nicht mehr angezeigt.
 8. **Verständliche Fehlermeldungen** statt stiller `except: return None`.
 9. **Stabilitäts-Tab** zum Vergleich mehrerer Analyse-Fenster.
-10. **Aufteilung in Module**, Tests, CI, angepinnte Mindestversionen.
+10. **Standardwerte je Timeframe** und Bartels-Test mit bis zu 24 Durchläufen.
+11. **Aufteilung in Module**, Tests, CI, angepinnte Mindestversionen.
